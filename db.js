@@ -14,6 +14,11 @@ db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
 
 db.exec(`
+    const reservationCols = db.prepare("PRAGMA table_info(reservations)").all();
+    if (!reservationCols.some(col => col.name === 'studentRoll')) {
+        db.exec("ALTER TABLE reservations ADD COLUMN studentRoll TEXT NOT NULL DEFAULT 'Not Provided'");
+    }
+
   CREATE TABLE IF NOT EXISTS books (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     title TEXT NOT NULL,
@@ -23,10 +28,11 @@ db.exec(`
     copies INTEGER NOT NULL DEFAULT 0 CHECK (copies >= 0)
   );
 
-  CREATE TABLE IF NOT EXISTS reservations (
+    CREATE TABLE IF NOT EXISTS reservations (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     bookId INTEGER NOT NULL,
     title TEXT NOT NULL,
+    studentRoll TEXT NOT NULL DEFAULT 'Not Provided',
     status TEXT NOT NULL DEFAULT 'Pending',
     requestedAt TEXT NOT NULL,
     updatedAt TEXT,
