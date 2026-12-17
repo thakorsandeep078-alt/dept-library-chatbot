@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "title": "Clean Code",
+    "author": "Robert C. Martin",
+    "category": "Software Engineering",
+    "shelf": "A-12",
+    "copies": 1
+  },
+  {
+    "id": 2,
+    "title": "Introduction to Algorithms",
+    "author": "CLRS",
+    "category": "Algorithms",
+    "shelf": "B-04",
+    "copies": 2
+  },
+  {
+    "id": 3,
+    "title": "Operating System Concepts",
+    "author": "Silberschatz",
+    "category": "OS",
+    "shelf": "C-09",
+    "copies": 0
+  },
+  {
+    "id": 4,
+    "title": "Database System Concepts",
+    "author": "Korth",
+    "category": "DBMS",
+    "shelf": "C-15",
+    "copies": 5
+  },
+  {
+    "id": 5,
+    "title": "Computer Networks",
+    "author": "Andrew S. Tanenbaum",
+    "category": "Networks",
+    "shelf": "D-02",
+    "copies": 1
+  }
+]

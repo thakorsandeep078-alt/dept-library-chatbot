@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Department Library Chatbot</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="chat-wrapper">
+        <header class="chat-header">
+            <div class="bot-avatar">📚</div>
+            <div style="flex: 1;">
+                <h1>Dept. Library Assistant</h1>
+                <p class="status"><span class="dot"></span> Online • CS Department</p>
+            </div>
+            <a href="/admin.html" class="admin-link">Admin</a>
+        </header>
+
+    <main id="chat-box" class="chat-box">
+      <div class="message bot">
+        <div class="bubble">
+          Welcome to the <strong>Department Library Chatbot</strong>! Ask me if a book is available, check shelf locations, or ask about timings and fines.
+        </div>
+        <span class="time">Now</span>
+      </div>
+    </main>
+
+    <div class="quick-prompts">
+      <button type="button" onclick="sendQuick('List all books')">List all books</button>
+      <button type="button" onclick="sendQuick('Is Clean Code available?')">Clean Code?</button>
+      <button type="button" onclick="sendQuick('Library timings')">Timings</button>
+      <button type="button" onclick="sendQuick('Late return fine')">Fines</button>
+    </div>
+
+    <form id="chat-form" class="chat-input-area">
+      <input
+        type="text"
+        id="user-input"
+        placeholder="Ask about a book, author, or library rule..."
+        autocomplete="off"
+        required
+      />
+      <button type="submit">Send</button>
+    </form>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
