@@ -88,7 +88,15 @@
     </div>
 
     <div class="card">
-      <h2>Book Catalog</h2>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
+        <h2 style="margin-bottom:0;">Book Catalog</h2>
+        <input
+          type="text"
+          id="book-search"
+          placeholder="Search title, author, category, or shelf..."
+          style="max-width:300px;"
+        />
+      </div>
       <table>
         <thead>
           <tr>
@@ -103,6 +111,7 @@
         <tbody id="books-table"></tbody>
       </table>
     </div>
+
 
     <div class="card">
       <h2>Recent Reservation Requests</h2>
@@ -172,10 +181,14 @@
       showLogin();
     }
 
-    async function loadBooks() {
-      const res = await fetch('/api/books');
-      const books = await res.json();
+    let allBooks = [];
+
+    function renderBooks(books) {
       const tbody = document.getElementById('books-table');
+      if (!books.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color:#64748b;">No matching books found.</td></tr>';
+        return;
+      }
       tbody.innerHTML = books.map(b => `
         <tr>
           <td><strong>${b.title}</strong></td>
@@ -191,6 +204,25 @@
         </tr>
       `).join('');
     }
+
+    async function loadBooks() {
+      const res = await fetch('/api/books');
+      allBooks = await res.json();
+      const query = (document.getElementById('book-search')?.value || '').toLowerCase().trim();
+      const filtered = query
+        ? allBooks.filter(b =>
+            b.title.toLowerCase().includes(query) ||
+            b.author.toLowerCase().includes(query) ||
+            b.category.toLowerCase().includes(query) ||
+            b.shelf.toLowerCase().includes(query)
+          )
+        : allBooks;
+      renderBooks(filtered);
+    }
+
+    document.getElementById('book-search').addEventListener('input', () => {
+      loadBooks();
+    });
 
     async function loadReservations() {
       const res = await fetch('/api/reservations', { headers: authHeaders() });
