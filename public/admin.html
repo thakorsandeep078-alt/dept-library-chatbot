@@ -112,6 +112,7 @@
             <th>Book</th>
             <th>Status</th>
             <th>Requested At</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody id="reservations-table"></tbody>
@@ -197,16 +198,37 @@
       const list = await res.json();
       const tbody = document.getElementById('reservations-table');
       if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="3" style="color:#64748b;">No reservation requests yet.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" style="color:#64748b;">No reservation requests yet.</td></tr>';
         return;
       }
-      tbody.innerHTML = list.slice().reverse().map(r => `
-        <tr>
-          <td>${r.title}</td>
-          <td>${r.status}</td>
-          <td>${r.requestedAt}</td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = list.slice().reverse().map(r => {
+        const badgeClass =
+          r.status === 'Approved' ? 'badge-ok' :
+          r.status === 'Rejected' ? 'badge-out' : '';
+
+        return `
+          <tr>
+            <td><strong>${r.title}</strong></td>
+            <td class="${badgeClass}">${r.status}</td>
+            <td>${r.requestedAt}</td>
+            <td>
+              <button class="btn btn-primary btn-sm" onclick="updateReservation(${r.id}, 'Approved')">Approve</button>
+              <button class="btn btn-danger btn-sm" onclick="updateReservation(${r.id}, 'Rejected')">Reject</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function updateReservation(id, status) {
+      const res = await fetch(`/api/reservations/${id}`, {
+        method: 'PATCH',
+        headers: authHeaders(),
+        body: JSON.stringify({ status })
+      });
+      if (res.status === 401) return showLogin();
+      loadReservations();
+      loadBooks();
     }
 
     document.getElementById('add-book-form').addEventListener('submit', async (e) => {

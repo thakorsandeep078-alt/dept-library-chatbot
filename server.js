@@ -201,6 +201,42 @@ app.get('/api/reservations', (req, res) => {
   res.json(readJSON(RESERVATIONS_FILE));
 });
 
+app.patch('/api/reservations/:id', requireAdmin, (req, res) => {
+  const id = Number(req.params.id);
+  const { status } = req.body; // expected: 'Approved' or 'Rejected'
+
+  if (!['Approved', 'Rejected'].includes(status)) {
+    return res.status(400).json({ error: 'Invalid status. Use Approved or Rejected.' });
+  }
+
+  const reservations = readJSON(RESERVATIONS_FILE);
+  const index = reservations.findIndex(r => r.id === id);
+  if (index === -1) {
+    return res.status(404).json({ error: 'Reservation not found.' });
+  }
+
+  const current = reservations[index];
+
+  // Decrement book copy count once when moving from Pending to Approved
+  if (current.status !== 'Approved' && status === 'Approved') {
+    const books = readJSON(BOOKS_FILE);
+    const bookIdx = books.findIndex(b => b.id === current.bookId);
+    if (bookIdx !== -1 && books[bookIdx].copies > 0) {
+      books[bookIdx].copies -= 1;
+      writeJSON(BOOKS_FILE, books);
+    }
+  }
+
+  reservations[index] = {
+    ...current,
+    status,
+    updatedAt: new Date().toLocaleString()
+  };
+
+  writeJSON(RESERVATIONS_FILE, reservations);
+  res.json(reservations[index]);
+});
+
 app.listen(PORT, () => {
   console.log(`Library Chatbot running at http://localhost:${PORT}`);
   console.log(`Admin Panel available at http://localhost:${PORT}/admin.html`);
